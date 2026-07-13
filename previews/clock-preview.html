@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Clock Preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111;
+      --muted: #555;
+      --paper: #f5f5f5;
+      --chrome: #222;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      align-items: center;
+      background: #d8d8d8;
+      color: var(--ink);
+      display: flex;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      justify-content: center;
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .preview-shell {
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+      width: min(100%, 1120px);
+    }
+
+    .toolbar {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      appearance: none;
+      background: #f8f8f8;
+      border: 1px solid #1f1f1f;
+      color: #111;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      min-height: 34px;
+      padding: 7px 12px;
+    }
+
+    button[aria-pressed="true"] {
+      background: #111;
+      color: #fff;
+    }
+
+    .device-frame {
+      background: var(--chrome);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgb(0 0 0 / 22%);
+      max-width: 100%;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    .screen {
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 3%) 1px, transparent 1px),
+        linear-gradient(0deg, rgb(0 0 0 / 3%) 1px, transparent 1px),
+        var(--paper);
+      background-size: 4px 4px;
+      color: var(--ink);
+      display: grid;
+      grid-template-rows: 1fr auto;
+      height: 780px;
+      overflow: hidden;
+      padding: 38px;
+      width: 1040px;
+    }
+
+    .screen.portrait {
+      height: 1040px;
+      width: 780px;
+    }
+
+    .layout {
+      align-content: center;
+      display: grid;
+      gap: 42px;
+      justify-items: center;
+      min-height: 0;
+    }
+
+    .clock-time {
+      align-items: center;
+      display: flex;
+      gap: 0;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .digit,
+    .colon {
+      display: block;
+      height: 310px;
+      object-fit: contain;
+      position: relative;
+      width: auto;
+    }
+
+    .digit {
+      z-index: 1;
+    }
+
+    .digit[data-digit="1"] {
+      margin-right: -14px;
+    }
+
+    .colon {
+      height: 260px;
+      z-index: 3;
+    }
+
+    .digit + .digit,
+    .digit + .colon,
+    .colon + .digit {
+      margin-left: -40px;
+    }
+
+    .period {
+      align-self: end;
+      border: 2px solid var(--ink);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      margin-left: 16px;
+      margin-bottom: 38px;
+      min-width: 84px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .meta {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .date {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .zone {
+      color: var(--muted);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .title-bar {
+      align-items: center;
+      border-top: 2px solid rgb(0 0 0 / 72%);
+      display: flex;
+      font-size: 20px;
+      font-weight: 700;
+      justify-content: space-between;
+      min-height: 44px;
+      padding-top: 12px;
+    }
+
+    .updated {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .portrait .layout {
+      gap: 72px;
+    }
+
+    .portrait .digit {
+      height: 232px;
+    }
+
+    .portrait .colon {
+      height: 196px;
+    }
+
+    .portrait .digit + .digit,
+    .portrait .digit + .colon,
+    .portrait .colon + .digit {
+      margin-left: -30px;
+    }
+
+    .portrait .period {
+      font-size: 28px;
+      margin-bottom: 28px;
+      min-width: 72px;
+      padding: 8px 10px;
+    }
+
+    .portrait .date {
+      font-size: 42px;
+    }
+
+    .preview-shell {
+      align-content: start;
+    }
+  </style>
+</head>
+<body>
+  <main class="preview-shell">
+    <div class="toolbar" aria-label="Preview controls">
+      <button type="button" data-orientation="landscape" aria-pressed="true">Landscape</button>
+      <button type="button" data-orientation="portrait" aria-pressed="false">Portrait</button>
+      <button type="button" data-hour-mode="12" aria-pressed="true">12 hour</button>
+      <button type="button" data-hour-mode="24" aria-pressed="false">24 hour</button>
+      <button type="button" id="reloadArtwork">Reload artwork</button>
+    </div>
+
+    <section class="device-frame" aria-label="TRMNL X device preview">
+      <div class="screen" id="screen">
+        <div class="layout">
+          <div class="clock-time" id="clockTime">
+            <img class="digit" data-place="hourTens" alt="">
+            <img class="digit" data-place="hourOnes" alt="">
+            <img class="colon" id="colonImage" alt=":">
+            <img class="digit" data-place="minuteTens" alt="">
+            <img class="digit" data-place="minuteOnes" alt="">
+            <span class="period" id="period"></span>
+          </div>
+
+          <div class="meta">
+            <div class="date" id="dateLabel"></div>
+            <div class="zone" id="zoneLabel"></div>
+          </div>
+        </div>
+
+        <div class="title-bar">
+          <span>Clock</span>
+          <span class="updated" id="updatedLabel"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const assetPath = "../assets/numbers";
+    const screen = document.getElementById("screen");
+    const period = document.getElementById("period");
+    const dateLabel = document.getElementById("dateLabel");
+    const zoneLabel = document.getElementById("zoneLabel");
+    const updatedLabel = document.getElementById("updatedLabel");
+    const colonImage = document.getElementById("colonImage");
+    const reloadArtwork = document.getElementById("reloadArtwork");
+    const digitImages = {
+      hourTens: document.querySelector('[data-place="hourTens"]'),
+      hourOnes: document.querySelector('[data-place="hourOnes"]'),
+      minuteTens: document.querySelector('[data-place="minuteTens"]'),
+      minuteOnes: document.querySelector('[data-place="minuteOnes"]')
+    };
+    let hourMode = "12";
+    let assetVersion = Date.now();
+
+    function assetUrl(name) {
+      return `${assetPath}/${name}.svg?v=${assetVersion}`;
+    }
+
+    function setDigit(place, value) {
+      digitImages[place].src = assetUrl(value);
+      digitImages[place].alt = value;
+      digitImages[place].dataset.digit = value;
+    }
+
+    function renderClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = now.getMinutes();
+      const isPm = hours >= 12;
+
+      if (hourMode === "12") {
+        hours = hours % 12 || 12;
+        period.hidden = false;
+        period.textContent = isPm ? "PM" : "AM";
+      } else {
+        period.hidden = true;
+      }
+
+      const hourText = String(hours).padStart(2, "0");
+      const minuteText = String(minutes).padStart(2, "0");
+      setDigit("hourTens", hourText[0]);
+      setDigit("hourOnes", hourText[1]);
+      setDigit("minuteTens", minuteText[0]);
+      setDigit("minuteOnes", minuteText[1]);
+
+      dateLabel.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      }).format(now);
+
+      zoneLabel.textContent = new Intl.DateTimeFormat(undefined, {
+        timeZoneName: "short"
+      }).formatToParts(now).find((part) => part.type === "timeZoneName")?.value || "Local time";
+
+      updatedLabel.textContent = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(now);
+    }
+
+    document.querySelectorAll("[data-orientation]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const orientation = button.dataset.orientation;
+        screen.classList.toggle("portrait", orientation === "portrait");
+        document.querySelectorAll("[data-orientation]").forEach((candidate) => {
+          candidate.setAttribute("aria-pressed", String(candidate === button));
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-hour-mode]").forEach((button) => {
+      button.addEventListener("click", () => {
+        hourMode = button.dataset.hourMode;
+        document.querySelectorAll("[data-hour-mode]").forEach((candidate) => {
+          candidate.setAttribute("aria-pressed", String(candidate === button));
+        });
+        renderClock();
+      });
+    });
+
+    reloadArtwork.addEventListener("click", () => {
+      assetVersion = Date.now();
+      colonImage.src = assetUrl("colon");
+      renderClock();
+    });
+
+    colonImage.src = assetUrl("colon");
+    renderClock();
+    setInterval(renderClock, 1000);
+  </script>
+</body>
+</html>

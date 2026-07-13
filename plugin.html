@@ -1,0 +1,110 @@
+{% assign asset_base = asset_base_url | default: "https://your-host.example/clock-numbers" %}
+{% assign asset_version_value = asset_version | default: "" %}
+{% assign asset_suffix = "" %}
+{% if asset_version_value != "" %}
+  {% assign asset_suffix = "?v=" | append: asset_version_value %}
+{% endif %}
+{% assign hour_tens_value = hour_tens | default: "1" %}
+{% assign hour_ones_value = hour_ones | default: "0" %}
+{% assign minute_tens_value = minute_tens | default: "0" %}
+{% assign minute_ones_value = minute_ones | default: "8" %}
+{% assign time_label_value = time_label | default: "10:08" %}
+{% assign date_label_value = date_label | default: "Wednesday, June 24" %}
+{% assign timezone_label_value = timezone_label | default: "Local time" %}
+{% assign period_value = period | default: "" %}
+{% assign updated_at_value = updated_at | default: "Updated just now" %}
+
+<style>
+  .custom-clock {
+    background: #f5f5f5;
+    height: 100%;
+    justify-content: center;
+  }
+
+  .custom-clock__time {
+    align-items: center;
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .custom-clock__digit,
+  .custom-clock__colon {
+    display: block;
+    height: clamp(176px, 48cqh, 318px);
+    max-width: 100%;
+    object-fit: contain;
+    position: relative;
+  }
+
+  .custom-clock__digit {
+    z-index: 1;
+  }
+
+  .custom-clock__digit--1 {
+    margin-right: -14px;
+  }
+
+  .custom-clock__colon {
+    height: clamp(150px, 40cqh, 270px);
+    z-index: 3;
+  }
+
+  .custom-clock__digit + .custom-clock__digit,
+  .custom-clock__digit + .custom-clock__colon,
+  .custom-clock__colon + .custom-clock__digit {
+    margin-left: clamp(-24px, -3.2cqw, -44px);
+  }
+
+  .custom-clock__period {
+    margin-left: clamp(4px, 1cqw, 18px);
+    min-width: 52px;
+  }
+
+  .custom-clock__meta {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .screen--portrait .custom-clock__digit {
+    height: clamp(166px, 28cqw, 245px);
+  }
+
+  .screen--portrait .custom-clock__colon {
+    height: clamp(142px, 23cqw, 208px);
+  }
+
+  .screen--portrait .custom-clock__digit + .custom-clock__digit,
+  .screen--portrait .custom-clock__digit + .custom-clock__colon,
+  .screen--portrait .custom-clock__colon + .custom-clock__digit {
+    margin-left: clamp(-18px, -2.7cqw, -32px);
+  }
+</style>
+
+<div class="layout layout--col gap--large custom-clock">
+  <div class="custom-clock__time" aria-label="{{ time_label_value }}">
+    <img class="custom-clock__digit custom-clock__digit--{{ hour_tens_value }}" src="{{ asset_base }}/{{ hour_tens_value }}.svg{{ asset_suffix }}" alt="{{ hour_tens_value }}">
+    <img class="custom-clock__digit custom-clock__digit--{{ hour_ones_value }}" src="{{ asset_base }}/{{ hour_ones_value }}.svg{{ asset_suffix }}" alt="{{ hour_ones_value }}">
+    <img class="custom-clock__colon" src="{{ asset_base }}/colon.svg{{ asset_suffix }}" alt=":">
+    <img class="custom-clock__digit custom-clock__digit--{{ minute_tens_value }}" src="{{ asset_base }}/{{ minute_tens_value }}.svg{{ asset_suffix }}" alt="{{ minute_tens_value }}">
+    <img class="custom-clock__digit custom-clock__digit--{{ minute_ones_value }}" src="{{ asset_base }}/{{ minute_ones_value }}.svg{{ asset_suffix }}" alt="{{ minute_ones_value }}">
+
+    {% if period_value != "" %}
+      <span class="label label--large lg:label--xlarge custom-clock__period">{{ period_value }}</span>
+    {% endif %}
+  </div>
+
+  <div class="custom-clock__meta">
+    <span class="title title--base lg:title--large">{{ date_label_value }}</span>
+    <span class="description description--small lg:description--base">{{ timezone_label_value }}</span>
+  </div>
+</div>
+
+<div class="title_bar">
+  <span class="title">{{ plugin_title | default: "Clock" }}</span>
+  <span class="instance">{{ updated_at_value }}</span>
+</div>

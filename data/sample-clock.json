@@ -1,0 +1,14 @@
+{
+  "plugin_title": "Clock",
+  "asset_base_url": "https://your-host.example/clock-numbers",
+  "asset_version": "2026-06-25-1",
+  "hour_tens": "1",
+  "hour_ones": "0",
+  "minute_tens": "0",
+  "minute_ones": "8",
+  "period": "AM",
+  "time_label": "10:08 AM",
+  "date_label": "Wednesday, June 24",
+  "timezone_label": "Local time",
+  "updated_at": "Updated at 10:08 AM"
+}
