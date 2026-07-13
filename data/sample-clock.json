@@ -1,14 +1,18 @@
 {
   "plugin_title": "Clock",
   "asset_base_url": "https://raw.githubusercontent.com/dickyjr/trmnl-custom-clock/main/assets/numbers",
-  "asset_version": "2026-06-25-1",
-  "hour_tens": "1",
-  "hour_ones": "0",
-  "minute_tens": "0",
-  "minute_ones": "8",
-  "period": "AM",
-  "time_label": "10:08 AM",
-  "date_label": "Wednesday, June 24",
-  "timezone_label": "Local time",
-  "updated_at": "Updated at 10:08 AM"
+  "asset_version": "2026-07-13-1",
+  "year": 2026,
+  "month": 7,
+  "day": 13,
+  "hour": 19,
+  "minute": 19,
+  "seconds": 13,
+  "milliSeconds": 350,
+  "dateTime": "2026-07-13T19:19:13.3508759",
+  "date": "07/13/2026",
+  "time": "19:19",
+  "timeZone": "Africa/Nairobi",
+  "dayOfWeek": "Monday",
+  "dstActive": false
 }

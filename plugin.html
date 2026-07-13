@@ -4,15 +4,28 @@
 {% if asset_version_value != "" %}
   {% assign asset_suffix = "?v=" | append: asset_version_value %}
 {% endif %}
-{% assign hour_tens_value = hour_tens | default: "1" %}
-{% assign hour_ones_value = hour_ones | default: "0" %}
-{% assign minute_tens_value = minute_tens | default: "0" %}
-{% assign minute_ones_value = minute_ones | default: "8" %}
-{% assign time_label_value = time_label | default: "10:08" %}
-{% assign date_label_value = date_label | default: "Wednesday, June 24" %}
-{% assign timezone_label_value = timezone_label | default: "Local time" %}
+{% assign api_time_parts = time | default: "" | split: ":" %}
+{% assign api_hour_text = api_time_parts[0] | default: "" %}
+{% assign api_minute_text = api_time_parts[1] | default: "" %}
+{% assign hour_tens_value = hour_tens | default: api_hour_text | slice: 0, 1 | default: "1" %}
+{% assign hour_ones_value = hour_ones | default: api_hour_text | slice: 1, 1 | default: "0" %}
+{% assign minute_tens_value = minute_tens | default: api_minute_text | slice: 0, 1 | default: "0" %}
+{% assign minute_ones_value = minute_ones | default: api_minute_text | slice: 1, 1 | default: "8" %}
+{% assign api_date_label = "" %}
+{% if dayOfWeek and date %}
+  {% assign api_date_label = dayOfWeek | append: ", " | append: date %}
+{% endif %}
+{% assign time_label_value = time_label | default: time | default: "10:08" %}
+{% assign date_label_value = date_label | default: api_date_label | default: "Wednesday, June 24" %}
+{% assign timezone_label_value = timezone_label | default: timeZone | default: "Local time" %}
 {% assign period_value = period | default: "" %}
-{% assign updated_at_value = updated_at | default: "Updated just now" %}
+{% if updated_at %}
+  {% assign updated_at_value = updated_at %}
+{% elsif time %}
+  {% assign updated_at_value = time | prepend: "Updated at " %}
+{% else %}
+  {% assign updated_at_value = "Updated just now" %}
+{% endif %}
 
 <style>
   .custom-clock {
