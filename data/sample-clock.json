@@ -1,6 +1,6 @@
 {
   "plugin_title": "Clock",
-  "asset_base_url": "https://your-host.example/clock-numbers",
+  "asset_base_url": "https://raw.githubusercontent.com/dickyjr/trmnl-custom-clock/main/assets/numbers",
   "asset_version": "2026-06-25-1",
   "hour_tens": "1",
   "hour_ones": "0",
