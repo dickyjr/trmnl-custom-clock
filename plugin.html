@@ -11,8 +11,36 @@
 {% assign hour_ones_value = hour_ones | default: api_hour_text | slice: 1, 1 | default: "0" %}
 {% assign minute_tens_value = minute_tens | default: api_minute_text | slice: 0, 1 | default: "0" %}
 {% assign minute_ones_value = minute_ones | default: api_minute_text | slice: 1, 1 | default: "8" %}
+{% assign api_month_name = "" %}
+{% assign api_month_key = month | append: "" %}
+{% case api_month_key %}
+  {% when "1" %}{% assign api_month_name = "January" %}
+  {% when "2" %}{% assign api_month_name = "February" %}
+  {% when "3" %}{% assign api_month_name = "March" %}
+  {% when "4" %}{% assign api_month_name = "April" %}
+  {% when "5" %}{% assign api_month_name = "May" %}
+  {% when "6" %}{% assign api_month_name = "June" %}
+  {% when "7" %}{% assign api_month_name = "July" %}
+  {% when "8" %}{% assign api_month_name = "August" %}
+  {% when "9" %}{% assign api_month_name = "September" %}
+  {% when "10" %}{% assign api_month_name = "October" %}
+  {% when "11" %}{% assign api_month_name = "November" %}
+  {% when "12" %}{% assign api_month_name = "December" %}
+{% endcase %}
+{% assign api_day_suffix = "th" %}
+{% assign api_day_mod_100 = day | modulo: 100 %}
+{% assign api_day_mod_10 = day | modulo: 10 %}
+{% unless api_day_mod_100 >= 11 and api_day_mod_100 <= 13 %}
+  {% case api_day_mod_10 %}
+    {% when 1 %}{% assign api_day_suffix = "st" %}
+    {% when 2 %}{% assign api_day_suffix = "nd" %}
+    {% when 3 %}{% assign api_day_suffix = "rd" %}
+  {% endcase %}
+{% endunless %}
 {% assign api_date_label = "" %}
-{% if dayOfWeek and date %}
+{% if dayOfWeek and day and api_month_name != "" and year %}
+  {% assign api_date_label = dayOfWeek | append: " " | append: day | append: api_day_suffix | append: " " | append: api_month_name | append: " " | append: year %}
+{% elsif dayOfWeek and date %}
   {% assign api_date_label = dayOfWeek | append: ", " | append: date %}
 {% endif %}
 {% assign time_label_value = time_label | default: time | default: "10:08" %}
