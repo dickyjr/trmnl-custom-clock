@@ -4,9 +4,27 @@
 {% if asset_version_value != "" %}
   {% assign asset_suffix = "?v=" | append: asset_version_value %}
 {% endif %}
-{% assign api_time_parts = time | default: "" | split: ":" %}
-{% assign api_hour_text = api_time_parts[0] | default: "" %}
-{% assign api_minute_text = api_time_parts[1] | default: "" %}
+{% assign api_hour_text = "" %}
+{% assign api_minute_text = "" %}
+{% if hour != nil %}
+  {% if hour < 10 %}
+    {% assign api_hour_text = hour | prepend: "0" %}
+  {% else %}
+    {% assign api_hour_text = hour | append: "" %}
+  {% endif %}
+{% endif %}
+{% if minute != nil %}
+  {% if minute < 10 %}
+    {% assign api_minute_text = minute | prepend: "0" %}
+  {% else %}
+    {% assign api_minute_text = minute | append: "" %}
+  {% endif %}
+{% endif %}
+{% if api_hour_text == "" or api_minute_text == "" %}
+  {% assign api_time_parts = time | default: "" | split: ":" %}
+  {% assign api_hour_text = api_hour_text | default: api_time_parts[0] | default: "" %}
+  {% assign api_minute_text = api_minute_text | default: api_time_parts[1] | default: "" %}
+{% endif %}
 {% assign hour_tens_value = hour_tens | default: api_hour_text | slice: 0, 1 | default: "1" %}
 {% assign hour_ones_value = hour_ones | default: api_hour_text | slice: 1, 1 | default: "0" %}
 {% assign minute_tens_value = minute_tens | default: api_minute_text | slice: 0, 1 | default: "0" %}
